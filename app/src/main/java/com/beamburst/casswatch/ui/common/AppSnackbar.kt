@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.avmedia.gshockapi.EventAction
 import org.avmedia.gshockapi.ProgressEvents
@@ -45,6 +46,7 @@ fun AppSnackbar(message: String) {
 fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var showJob: Job? = null
     val subscriberId = "PopupMessageReceiver-${System.identityHashCode(snackbarHostState)}"
 
     DisposableEffect(Unit) {
@@ -56,7 +58,16 @@ fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
                             // lost). Safe-cast — a null/non-String payload must not throw.
                             val message = ProgressEvents.getPayload("SnackbarMessage") as? String
                             if (message != null) {
-                                scope.launch {
+                                // Newest message wins: repeated taps used to queue a
+                                // snackbar each (~4 s apiece), so stale messages kept
+                                // appearing long afterwards. Skip a message identical to the
+                                // one on screen, and replace any other one immediately.
+                                // Cancelling the previous job also dismisses its snackbar
+                                // or drops it from the host's queue.
+                                val current = snackbarHostState.currentSnackbarData
+                                if (current?.visuals?.message == message) return@EventAction
+                                showJob?.cancel()
+                                showJob = scope.launch {
                                     snackbarHostState.showSnackbar(
                                             message = message,
                                             duration = duration
