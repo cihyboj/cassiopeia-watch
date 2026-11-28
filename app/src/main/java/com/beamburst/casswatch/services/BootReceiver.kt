@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.beamburst.casswatch.pairing.DeviceAssociationManager
+import com.beamburst.casswatch.pairing.PresenceRearm
 import com.beamburst.casswatch.ui.alarms.AlarmSchedulingCoordinator
 import com.beamburst.casswatch.utils.AppScopes
 import dagger.hilt.EntryPoint
@@ -49,6 +50,8 @@ class BootReceiver : BroadcastReceiver() {
                 )
                 entryPoint.deviceAssociationManager().syncAssociations().join()
                 entryPoint.alarmSchedulingCoordinator().reconcileAll()
+                // A reboot clears alarms; the stored time of the last one is stale now.
+                PresenceRearm.schedule(context.applicationContext)
             } catch (error: Exception) {
                 Timber.e(error, "Failed to rebuild watch detection and alarms after boot")
             } finally {
