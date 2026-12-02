@@ -31,10 +31,11 @@ data class StepsChartModel(
     /** The last 7 days, oldest first, ending with [today]. */
     val week: List<Pair<LocalDate, Int?>>,
     val lastReadAtMs: Long?,
-    /** The Step Reminder switch: the pending choice, else what the watch has; null = unknown. */
+    /** Step settings: the pending choice, else what the watch has; null = unknown. */
     val reminder: Boolean? = null,
-    /** The switch shows a choice the watch has not confirmed yet. */
-    val reminderPending: Boolean = false,
+    val goalSetting: Int? = null,
+    /** A settings change the watch has not confirmed yet. */
+    val profilePending: Boolean = false,
 )
 
 internal fun stepsChartModel(history: StepHistory, today: LocalDate): StepsChartModel? {
@@ -49,7 +50,8 @@ internal fun stepsChartModel(history: StepHistory, today: LocalDate): StepsChart
         },
         lastReadAtMs = history.fetchedAtMs,
         reminder = StepHistoryMerge.shownReminder(history),
-        reminderPending = history.reminderWanted != null,
+        goalSetting = StepHistoryMerge.shownGoal(history),
+        profilePending = history.profilePending,
     )
 }
 
@@ -69,8 +71,9 @@ class StepsViewModel @Inject constructor(
     private val _readingEnabled = MutableStateFlow(StepHistoryStore.isReadingEnabled(context))
     val readingEnabled: StateFlow<Boolean> = _readingEnabled.asStateFlow()
 
-    fun setReminder(on: Boolean) {
-        watchSelector.currentAddress()?.let { stepSyncer.setReminder(it, on) }
+    /** Null = unchanged. */
+    fun setStepSettings(reminder: Boolean?, goal: Int?) {
+        watchSelector.currentAddress()?.let { stepSyncer.setProfile(it, reminder, goal) }
     }
 
     fun setReadingEnabled(enabled: Boolean) {

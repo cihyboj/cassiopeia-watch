@@ -263,7 +263,12 @@
     <string name="steps_goal_line" translatable="false">Goal %1$s</string>
     <string name="steps_last_read" translatable="false">Read from the watch: %1$s</string>
     <string name="steps_reminder" translatable="false">Move reminder</string>
-    <string name="steps_reminder_pending" translatable="false">Sent at the next connection</string>
+    <string name="steps_reminder_hint" translatable="false">The watch beeps when you have not walked for a while.</string>
+    <string name="steps_settings" translatable="false">Step settings</string>
+    <string name="steps_settings_save" translatable="false">Save</string>
+    <string name="steps_settings_pending" translatable="false">Step settings will be sent at the next connection.</string>
+    <string name="steps_goal_label" translatable="false">Daily step goal</string>
+    <string name="steps_goal_range" translatable="false">1,000 to 50,000</string>
     <string name="steps_setting_title" translatable="false">Step history</string>
     <string name="steps_setting_caption" translatable="false">Read the step counter at each connection and keep the history on this phone only.</string>
     <string name="ntp_time_server" translatable="false">Server</string>

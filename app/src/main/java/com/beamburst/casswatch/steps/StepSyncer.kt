@@ -106,8 +106,8 @@ class StepSyncer @Inject constructor(
         val actions = persist(address, trigger, data, readError, closed = false, clock = clock, record = !readGoal)
         if (!readGoal) return
         if (actions == null) {
-            // The step read failed (already recorded); a pending Step Reminder is still sent.
-            if (store.load(address).reminderWanted == null) return
+            // The step read failed (already recorded); pending profile changes are still sent.
+            if (!store.load(address).profilePending) return
             val reminderActions = mutableListOf<String>()
             val error = syncProfileCatching(api, address, reminderActions, budgetMs, force = false)
             recordResult(address, trigger, success = error == null, error = error, actions = reminderActions)
@@ -118,19 +118,21 @@ class StepSyncer @Inject constructor(
     }
 
     /**
-     * Chooses the watch's Step Reminder. Sent now when a normal connection is up, else at the
-     * next normal connection; never during a firmware auto-sync, which has no time to spare.
+     * Chooses the watch's Step Reminder and/or step goal (null = unchanged). Sent now when a
+     * normal connection is up, else at the next normal connection; never during a firmware
+     * auto-sync, which has no time to spare.
      */
-    fun setReminder(address: String, on: Boolean) {
+    fun setProfile(address: String, reminder: Boolean?, goal: Int?) {
+        if (reminder == null && goal == null) return
         AppScopes.io.launch {
-            store.update(address) { StepHistoryMerge.wantReminder(it, on) }
+            store.update(address) { StepHistoryMerge.wantProfile(it, reminder, goal) }
             val ready = session.matching(address) ?: return@launch
             if (api.isAutoTimeStarted()) return@launch
             try {
                 coordinator.withSession(ready) { check ->
                     // Only known once the connection is initialized; withSession waits for that.
                     if (api.isAutoTimeStarted()) return@withSession
-                    if (store.load(address).reminderWanted == null) return@withSession
+                    if (!store.load(address).profilePending) return@withSession
                     val actions = mutableListOf<String>()
                     val error = syncProfileCatching(api.guardWrites(check), address, actions, NORMAL_CONNECTION_BUDGET_MS, force = true)
                     recordResult(address, SyncTrigger.MANUAL_SEND_SETTINGS, success = error == null, error = error, actions = actions)
@@ -140,7 +142,7 @@ class StepSyncer @Inject constructor(
             } catch (_: WatchConnectionChangedException) {
                 // Stays pending for the next normal connection.
             } catch (e: Exception) {
-                Timber.w(e, "Step reminder could not be sent")
+                Timber.w(e, "Exercise profile change could not be sent")
             }
         }
     }
@@ -180,19 +182,28 @@ class StepSyncer @Inject constructor(
         val today = LocalDate.now()
         val generation = store.generation(address)
         val history = store.load(address)
-        val due = force || history.goalReadOn != today || history.reminder == null || history.reminderWanted != null
+        val due = force || history.goalReadOn != today || history.reminder == null || history.profilePending
         if (!due) return null
         val profile = withTimeoutOrNull(budgetMs) { api.getExerciseProfile() }
-            ?: return if (history.reminderWanted != null) "Exercise profile not read; Step Reminder not sent" else null
+            ?: return if (history.profilePending) "Exercise profile not read; changes not sent" else null
         store.update(address, generation) { StepHistoryMerge.withProfile(it, profile.stepGoal, profile.stepReminder, today) }
         actions += "Step goal read"
-        val wanted = store.load(address).reminderWanted ?: return null
-        api.setExerciseProfile(profile.withStepReminder(wanted))
+        val pending = store.load(address)
+        if (!pending.profilePending) return null
+        val reminder = pending.reminderWanted
+        val goal = pending.goalWanted
+        var next = profile
+        if (reminder != null) next = next.withStepReminder(reminder)
+        if (goal != null) next = next.copy(stepGoal = goal)
+        api.setExerciseProfile(next)
         val back = withTimeoutOrNull(budgetMs) { api.getExerciseProfile() }
-            ?: return "Step Reminder sent, not confirmed"
+            ?: return "Exercise profile sent, not confirmed"
         store.update(address, generation) { StepHistoryMerge.withProfile(it, back.stepGoal, back.stepReminder, today) }
-        if (back.stepReminder != wanted) return "Step Reminder not taken by the watch"
-        actions += if (wanted) "Step Reminder on" else "Step Reminder off"
+        if ((reminder != null && back.stepReminder != reminder) || (goal != null && back.stepGoal != goal)) {
+            return "Exercise profile change not taken by the watch"
+        }
+        if (reminder != null) actions += if (reminder) "Step Reminder on" else "Step Reminder off"
+        if (goal != null) actions += "Step goal set"
         return null
     }
 
