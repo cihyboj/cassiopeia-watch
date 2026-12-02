@@ -1,6 +1,21 @@
-# Cassiopeia Watch 40.10 (experimental prerelease)
+# Cassiopeia Watch 40.11 (experimental prerelease)
 
-This is the first public release of Cassiopeia Watch, an unofficial open-source app built and tested for the Casio ABL-100WE Bluetooth watch. It is a derivative of CasioGShockSmartSync by Ivo Zivkov and is not affiliated with Casio.
+An unofficial open-source app built and tested for the Casio ABL-100WE Bluetooth watch. It is a derivative of CasioGShockSmartSync by Ivo Zivkov and is not affiliated with Casio.
+
+## New in 40.11
+
+Steps (ABL-100WE):
+
+- Steps are read at every connection and kept in a history on the phone (not in cloud backup). The Home screen shows today against the goal, today by hour, and the last 7 days. Step reading can be turned off in Settings.
+- A settings button on the steps card sets the daily step goal and the watch's Step Reminder (a beep when you have not walked for a while). Changes made while the watch is not connected are sent at the next connection.
+- Writing the step goal no longer turns the Step Reminder off.
+
+Automatic sync:
+
+- Settings has the watch's automatic sync hour next to the minute. Saving settings no longer resets or disables it.
+- Automatic syncs started by the watch are more reliable: the watch no longer shows ERR after a sync, and syncs that follow each other are no longer missed.
+- The hourly signal window follows the watch's real sync times.
+- Watch detection is restored after Bluetooth is turned off and on. Before, every automatic sync was missed until the app was opened.
 
 ## Status
 
