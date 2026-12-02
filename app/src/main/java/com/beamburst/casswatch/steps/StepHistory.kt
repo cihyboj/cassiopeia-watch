@@ -38,6 +38,10 @@ data class StepHistory(
     val goalReadOn: LocalDate? = null,
     val watchTimestamp: LocalDateTime? = null,
     val fetchedAtMs: Long? = null,
+    /** The watch's Step Reminder as last read; null until read. */
+    val reminder: Boolean? = null,
+    /** A Step Reminder change chosen on the phone and not yet confirmed by the watch. */
+    val reminderWanted: Boolean? = null,
 )
 
 object StepHistoryMerge {
@@ -105,6 +109,23 @@ object StepHistoryMerge {
     fun withGoal(history: StepHistory, goal: Int, readOn: LocalDate): StepHistory =
         history.copy(goal = goal, goalReadOn = readOn)
 
+    /**
+     * The exercise profile as read from the watch. A pending change the watch now shows is
+     * done; one it does not show yet stays pending.
+     */
+    fun withProfile(history: StepHistory, goal: Int, reminder: Boolean, readOn: LocalDate): StepHistory =
+        withGoal(history, goal, readOn).copy(
+            reminder = reminder,
+            reminderWanted = history.reminderWanted?.takeIf { it != reminder },
+        )
+
+    /** What the switch shows: the pending choice, else what the watch has. */
+    fun shownReminder(history: StepHistory): Boolean? = history.reminderWanted ?: history.reminder
+
+    /** Choosing what the watch already has cancels a pending change. */
+    fun wantReminder(history: StepHistory, on: Boolean): StepHistory =
+        history.copy(reminderWanted = on.takeIf { it != history.reminder })
+
     /** An hour's count only grows; a slot the watch no longer returns keeps its known value. */
     private fun mergeHourly(old: List<Int?>, new: List<Int?>): List<Int?> =
         List(HOURS) { h ->
@@ -156,6 +177,8 @@ internal object StepHistoryJson {
         history.goalReadOn?.let { put("goalOn", it.toString()) }
         history.watchTimestamp?.let { put("watchTs", it.toString()) }
         history.fetchedAtMs?.let { put("fetchedAt", it) }
+        history.reminder?.let { put("rem", it) }
+        history.reminderWanted?.let { put("remWant", it) }
     }.toString()
 
     fun decode(raw: String): StepHistory = runCatching {
@@ -185,6 +208,8 @@ internal object StepHistoryJson {
             goalReadOn = json.optString("goalOn").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
             watchTimestamp = json.optString("watchTs").takeIf { it.isNotEmpty() }?.let(LocalDateTime::parse),
             fetchedAtMs = if (json.has("fetchedAt")) json.getLong("fetchedAt") else null,
+            reminder = if (json.has("rem")) json.getBoolean("rem") else null,
+            reminderWanted = if (json.has("remWant")) json.getBoolean("remWant") else null,
         )
     }.getOrDefault(StepHistory())
 }

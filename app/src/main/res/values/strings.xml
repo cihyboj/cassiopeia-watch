@@ -262,6 +262,8 @@
     <string name="steps_day_value" translatable="false">%1$s: %2$s</string>
     <string name="steps_goal_line" translatable="false">Goal %1$s</string>
     <string name="steps_last_read" translatable="false">Read from the watch: %1$s</string>
+    <string name="steps_reminder" translatable="false">Move reminder</string>
+    <string name="steps_reminder_pending" translatable="false">Sent at the next connection</string>
     <string name="steps_setting_title" translatable="false">Step history</string>
     <string name="steps_setting_caption" translatable="false">Read the step counter at each connection and keep the history on this phone only.</string>
     <string name="ntp_time_server" translatable="false">Server</string>

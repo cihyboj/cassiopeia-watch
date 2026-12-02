@@ -41,6 +41,7 @@ class StepSyncer @Inject constructor(
     private val syncLogger: SyncHistoryLogger,
     private val api: IGShockAPI,
     private val coordinator: WatchConnectCoordinator,
+    private val session: WatchConnectionSession,
 ) {
     /**
      * Queues a read as separate session work. The session's work mutex is FIFO, so the read
@@ -104,24 +105,85 @@ class StepSyncer @Inject constructor(
         }
         val actions = persist(address, trigger, data, readError, closed = false, clock = clock, record = !readGoal)
         if (!readGoal || actions == null) return
-        var goalError: String? = null
-        try {
-            val today = LocalDate.now()
-            if (store.load(address).goalReadOn != today) {
-                withTimeoutOrNull(budgetMs) { api.getExerciseProfile() }?.let { profile ->
-                    store.update(address) { StepHistoryMerge.withGoal(it, profile.stepGoal, today) }
-                    actions += "Step goal read"
-                }
-            }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (gone: WatchConnectionChangedException) {
-            Timber.i("Step goal read skipped: connection ended")
-        } catch (e: Exception) {
-            Timber.w(e, "Step goal read failed")
-            goalError = "Step goal: ${e.message ?: e::class.java.simpleName}"
-        }
+        val goalError = syncProfileCatching(api, address, actions, budgetMs, force = false)
         recordResult(address, trigger, success = goalError == null, error = goalError, actions = actions)
+    }
+
+    /**
+     * Chooses the watch's Step Reminder. Sent now when a normal connection is up, else at the
+     * next normal connection; never during a firmware auto-sync, which has no time to spare.
+     */
+    fun setReminder(address: String, on: Boolean) {
+        AppScopes.io.launch {
+            store.update(address) { StepHistoryMerge.wantReminder(it, on) }
+            val ready = session.matching(address) ?: return@launch
+            if (api.isAutoTimeStarted()) return@launch
+            try {
+                coordinator.withSession(ready) { check ->
+                    if (store.load(address).reminderWanted == null) return@withSession
+                    val actions = mutableListOf<String>()
+                    val error = syncProfileCatching(api.guardWrites(check), address, actions, NORMAL_CONNECTION_BUDGET_MS, force = true)
+                    recordResult(address, SyncTrigger.MANUAL_SEND_SETTINGS, success = error == null, error = error, actions = actions)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: WatchConnectionChangedException) {
+                // Stays pending for the next normal connection.
+            } catch (e: Exception) {
+                Timber.w(e, "Step reminder could not be sent")
+            }
+        }
+    }
+
+    /** [syncProfile], returning an error for the sync history instead of throwing. */
+    private suspend fun syncProfileCatching(
+        api: IGShockAPI,
+        address: String,
+        actions: MutableList<String>,
+        budgetMs: Long,
+        force: Boolean,
+    ): String? = try {
+        syncProfile(api, address, actions, budgetMs, force)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (gone: WatchConnectionChangedException) {
+        Timber.i("Exercise profile skipped: connection ended")
+        null
+    } catch (e: Exception) {
+        Timber.w(e, "Exercise profile failed")
+        "Exercise profile: ${e.message ?: e::class.java.simpleName}"
+    }
+
+    /**
+     * Reads the exercise profile (goal and Step Reminder) at most once a day, or when the
+     * reminder is unknown or a change is pending, and sends a pending change. The write starts
+     * from the profile just read, so the goal, height, weight and other flag bits are kept.
+     * @return an error for the sync history, or null.
+     */
+    private suspend fun syncProfile(
+        api: IGShockAPI,
+        address: String,
+        actions: MutableList<String>,
+        budgetMs: Long,
+        force: Boolean,
+    ): String? {
+        val today = LocalDate.now()
+        val generation = store.generation(address)
+        val history = store.load(address)
+        val due = force || history.goalReadOn != today || history.reminder == null || history.reminderWanted != null
+        if (!due) return null
+        val profile = withTimeoutOrNull(budgetMs) { api.getExerciseProfile() }
+            ?: return if (history.reminderWanted != null) "Exercise profile not read; Step Reminder not sent" else null
+        store.update(address, generation) { StepHistoryMerge.withProfile(it, profile.stepGoal, profile.stepReminder, today) }
+        actions += "Step goal read"
+        val wanted = store.load(address).reminderWanted ?: return null
+        api.setExerciseProfile(profile.withStepReminder(wanted))
+        val back = withTimeoutOrNull(budgetMs) { api.getExerciseProfile() }
+            ?: return "Step Reminder sent, not confirmed"
+        store.update(address, generation) { StepHistoryMerge.withProfile(it, back.stepGoal, back.stepReminder, today) }
+        if (back.stepReminder != wanted) return "Step Reminder not taken by the watch"
+        actions += if (wanted) "Step Reminder on" else "Step Reminder off"
+        return null
     }
 
     /**

@@ -75,6 +75,12 @@ fun IGShockAPI.guardWrites(
             checkSession()
         }
 
+        override fun setExerciseProfile(profile: ExerciseProfile) {
+            checkSession()
+            delegate.setExerciseProfile(profile)
+            checkSession()
+        }
+
         override fun setSettings(settings: Settings) {
             checkSession()
             delegate.setSettings(settings)

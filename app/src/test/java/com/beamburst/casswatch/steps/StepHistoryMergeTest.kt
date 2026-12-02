@@ -143,4 +143,33 @@ class StepHistoryMergeTest {
         assertEquals(20, next.hourly[0])
         assertNull(next.hourly[5])
     }
+
+    @Test
+    fun `step reminder choice stays pending until the watch shows it`() {
+        val day = LocalDate.of(2026, 12, 2)
+        val read = StepHistoryMerge.withProfile(StepHistory(), goal = 12345, reminder = false, readOn = day)
+        assertEquals(false, StepHistoryMerge.shownReminder(read))
+
+        val wanted = StepHistoryMerge.wantReminder(read, true)
+        assertEquals(true, wanted.reminderWanted)
+        assertEquals(true, StepHistoryMerge.shownReminder(wanted))
+
+        // A read before the write keeps it pending; the read-back that shows it clears it.
+        assertEquals(true, StepHistoryMerge.withProfile(wanted, 12345, false, day).reminderWanted)
+        val confirmed = StepHistoryMerge.withProfile(wanted, 12345, true, day)
+        assertNull(confirmed.reminderWanted)
+        assertEquals(true, confirmed.reminder)
+
+        // Choosing what the watch already has cancels the pending change.
+        assertNull(StepHistoryMerge.wantReminder(wanted, false).reminderWanted)
+    }
+
+    @Test
+    fun `step reminder survives json`() {
+        val history = StepHistory(reminder = false, reminderWanted = true)
+        val back = StepHistoryJson.decode(StepHistoryJson.encode(history))
+        assertEquals(false, back.reminder)
+        assertEquals(true, back.reminderWanted)
+        assertNull(StepHistoryJson.decode(StepHistoryJson.encode(StepHistory())).reminder)
+    }
 }

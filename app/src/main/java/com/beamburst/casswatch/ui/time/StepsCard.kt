@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.scale
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,11 +64,15 @@ fun StepsCard(
         today = LocalDate.now()
     }
     val model = history?.let { stepsChartModel(it, today) } ?: return
-    StepsCardContent(modifier, model)
+    StepsCardContent(modifier, model, onReminderChange = stepsViewModel::setReminder)
 }
 
 @Composable
-internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
+internal fun StepsCardContent(
+    modifier: Modifier,
+    model: StepsChartModel,
+    onReminderChange: (Boolean) -> Unit = {},
+) {
     val numbers = remember { NumberFormat.getIntegerInstance() }
     AppCard(modifier = modifier) {
         Column(
@@ -73,7 +81,14 @@ internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            AppText(text = stringResource(R.string.steps_title), style = MaterialTheme.typography.titleMedium)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                AppText(
+                    text = stringResource(R.string.steps_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                model.reminder?.let { on -> ReminderSwitch(on, model.reminderPending, onReminderChange) }
+            }
             val steps = model.todaySteps?.let(numbers::format) ?: "–"
             AppText(
                 text = model.goal?.let { stringResource(R.string.steps_today_of_goal, steps, numbers.format(it)) }
@@ -149,6 +164,37 @@ internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/** The watch's Step Reminder: a small label and switch; a pending choice is marked. */
+@Composable
+private fun ReminderSwitch(on: Boolean, pending: Boolean, onChange: (Boolean) -> Unit) {
+    val label = stringResource(R.string.steps_reminder)
+    val pendingText = stringResource(R.string.steps_reminder_pending)
+    Column(horizontalAlignment = Alignment.End) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppText(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Switch(
+                checked = on,
+                onCheckedChange = onChange,
+                modifier = Modifier
+                    .padding(start = Spacing.xs)
+                    .scale(0.8f)
+                    .semantics { contentDescription = if (pending) "$label, $pendingText" else label },
+            )
+        }
+        if (pending) {
+            AppText(
+                text = pendingText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
