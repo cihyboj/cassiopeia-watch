@@ -38,7 +38,15 @@ data class StepHistory(
     val goalReadOn: LocalDate? = null,
     val watchTimestamp: LocalDateTime? = null,
     val fetchedAtMs: Long? = null,
-)
+    /** The watch's Step Reminder as last read; null until read. */
+    val reminder: Boolean? = null,
+    /** A Step Reminder change chosen on the phone and not yet confirmed by the watch. */
+    val reminderWanted: Boolean? = null,
+    /** A step goal chosen on the phone and not yet confirmed by the watch. */
+    val goalWanted: Int? = null,
+) {
+    val profilePending: Boolean get() = reminderWanted != null || goalWanted != null
+}
 
 object StepHistoryMerge {
     const val MAX_DAYS = 400L
@@ -105,6 +113,33 @@ object StepHistoryMerge {
     fun withGoal(history: StepHistory, goal: Int, readOn: LocalDate): StepHistory =
         history.copy(goal = goal, goalReadOn = readOn)
 
+    /**
+     * The exercise profile as read from the watch. A pending change the watch now shows is
+     * done; one it does not show yet stays pending.
+     */
+    fun withProfile(history: StepHistory, goal: Int, reminder: Boolean, readOn: LocalDate): StepHistory =
+        withGoal(history, goal, readOn).copy(
+            reminder = reminder,
+            reminderWanted = history.reminderWanted?.takeIf { it != reminder },
+            goalWanted = history.goalWanted?.takeIf { it != goal },
+        )
+
+    /** What the settings show: the pending choice, else what the watch has. */
+    fun shownReminder(history: StepHistory): Boolean? = history.reminderWanted ?: history.reminder
+
+    fun shownGoal(history: StepHistory): Int? = history.goalWanted ?: history.goal
+
+    /**
+     * Records the choices (null = unchanged). Every choice stays pending until a read from the
+     * watch shows it, even one equal to the last known value: a write of the opposite choice
+     * may still be on its way to the watch.
+     */
+    fun wantProfile(history: StepHistory, reminder: Boolean?, goal: Int?): StepHistory =
+        history.copy(
+            reminderWanted = reminder ?: history.reminderWanted,
+            goalWanted = goal ?: history.goalWanted,
+        )
+
     /** An hour's count only grows; a slot the watch no longer returns keeps its known value. */
     private fun mergeHourly(old: List<Int?>, new: List<Int?>): List<Int?> =
         List(HOURS) { h ->
@@ -156,6 +191,9 @@ internal object StepHistoryJson {
         history.goalReadOn?.let { put("goalOn", it.toString()) }
         history.watchTimestamp?.let { put("watchTs", it.toString()) }
         history.fetchedAtMs?.let { put("fetchedAt", it) }
+        history.reminder?.let { put("rem", it) }
+        history.reminderWanted?.let { put("remWant", it) }
+        history.goalWanted?.let { put("goalWant", it) }
     }.toString()
 
     fun decode(raw: String): StepHistory = runCatching {
@@ -185,6 +223,9 @@ internal object StepHistoryJson {
             goalReadOn = json.optString("goalOn").takeIf { it.isNotEmpty() }?.let(LocalDate::parse),
             watchTimestamp = json.optString("watchTs").takeIf { it.isNotEmpty() }?.let(LocalDateTime::parse),
             fetchedAtMs = if (json.has("fetchedAt")) json.getLong("fetchedAt") else null,
+            reminder = if (json.has("rem")) json.getBoolean("rem") else null,
+            reminderWanted = if (json.has("remWant")) json.getBoolean("remWant") else null,
+            goalWanted = if (json.has("goalWant")) json.getInt("goalWant") else null,
         )
     }.getOrDefault(StepHistory())
 }

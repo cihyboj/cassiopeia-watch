@@ -143,4 +143,51 @@ class StepHistoryMergeTest {
         assertEquals(20, next.hourly[0])
         assertNull(next.hourly[5])
     }
+
+    @Test
+    fun `step reminder choice stays pending until the watch shows it`() {
+        val day = LocalDate.of(2026, 12, 2)
+        val read = StepHistoryMerge.withProfile(StepHistory(), goal = 12345, reminder = false, readOn = day)
+        assertEquals(false, StepHistoryMerge.shownReminder(read))
+
+        val wanted = StepHistoryMerge.wantProfile(read, reminder = true, goal = null)
+        assertEquals(true, wanted.reminderWanted)
+        assertEquals(true, StepHistoryMerge.shownReminder(wanted))
+
+        // A read before the write keeps it pending; the read-back that shows it clears it.
+        assertEquals(true, StepHistoryMerge.withProfile(wanted, 12345, false, day).reminderWanted)
+        val confirmed = StepHistoryMerge.withProfile(wanted, 12345, true, day)
+        assertNull(confirmed.reminderWanted)
+        assertEquals(true, confirmed.reminder)
+
+        // Switching back while the ON write is in flight: OFF stays pending past the ON read-back.
+        val back = StepHistoryMerge.wantProfile(wanted, reminder = false, goal = null)
+        assertEquals(false, back.reminderWanted)
+        assertEquals(false, StepHistoryMerge.withProfile(back, 12345, true, day).reminderWanted)
+        assertNull(StepHistoryMerge.withProfile(back, 12345, false, day).reminderWanted)
+    }
+
+    @Test
+    fun `step reminder survives json`() {
+        val history = StepHistory(reminder = false, reminderWanted = true)
+        val back = StepHistoryJson.decode(StepHistoryJson.encode(history))
+        assertEquals(false, back.reminder)
+        assertEquals(true, back.reminderWanted)
+        assertNull(StepHistoryJson.decode(StepHistoryJson.encode(StepHistory())).reminder)
+    }
+
+    @Test
+    fun `goal choice stays pending until read back and leaves the reminder alone`() {
+        val day = LocalDate.of(2026, 12, 2)
+        val read = StepHistoryMerge.withProfile(StepHistory(), goal = 12345, reminder = true, readOn = day)
+        val wanted = StepHistoryMerge.wantProfile(read, reminder = null, goal = 8000)
+        assertEquals(8000, StepHistoryMerge.shownGoal(wanted))
+        assertNull(wanted.reminderWanted)
+        assertTrue(wanted.profilePending)
+        assertEquals(8000, StepHistoryMerge.withProfile(wanted, 12345, true, day).goalWanted)
+        val confirmed = StepHistoryMerge.withProfile(wanted, 8000, true, day)
+        assertNull(confirmed.goalWanted)
+        assertEquals(8000, confirmed.goal)
+        assertEquals(8000, StepHistoryJson.decode(StepHistoryJson.encode(wanted)).goalWanted)
+    }
 }

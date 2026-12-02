@@ -1,6 +1,21 @@
 package com.beamburst.casswatch.ui.time
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -60,11 +75,27 @@ fun StepsCard(
         today = LocalDate.now()
     }
     val model = history?.let { stepsChartModel(it, today) } ?: return
-    StepsCardContent(modifier, model)
+    StepsCardContent(modifier, model, onSettingsChange = stepsViewModel::setStepSettings)
 }
 
 @Composable
-internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
+internal fun StepsCardContent(
+    modifier: Modifier,
+    model: StepsChartModel,
+    onSettingsChange: (reminder: Boolean?, goal: Int?) -> Unit = { _, _ -> },
+) {
+    var settingsOpen by remember { mutableStateOf(false) }
+    if (settingsOpen) {
+        StepSettingsDialog(
+            reminder = model.reminder,
+            goal = model.goalSetting,
+            onDismiss = { settingsOpen = false },
+            onSave = { reminder, goal ->
+                settingsOpen = false
+                onSettingsChange(reminder, goal)
+            },
+        )
+    }
     val numbers = remember { NumberFormat.getIntegerInstance() }
     AppCard(modifier = modifier) {
         Column(
@@ -73,7 +104,28 @@ internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
                 .padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            AppText(text = stringResource(R.string.steps_title), style = MaterialTheme.typography.titleMedium)
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                AppText(
+                    text = stringResource(R.string.steps_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { settingsOpen = true }, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        Icons.Outlined.Tune,
+                        contentDescription = stringResource(R.string.steps_settings),
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (model.profilePending) {
+                AppText(
+                    text = stringResource(R.string.steps_settings_pending),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             val steps = model.todaySteps?.let(numbers::format) ?: "–"
             AppText(
                 text = model.goal?.let { stringResource(R.string.steps_today_of_goal, steps, numbers.format(it)) }
@@ -152,6 +204,92 @@ internal fun StepsCardContent(modifier: Modifier, model: StepsChartModel) {
         }
     }
 }
+
+/**
+ * The watch's step settings. Only fields the user changed are sent, and only when they differ
+ * from what the watch has.
+ */
+@Composable
+private fun StepSettingsDialog(
+    reminder: Boolean?,
+    goal: Int?,
+    onDismiss: () -> Unit,
+    onSave: (reminder: Boolean?, goal: Int?) -> Unit,
+) {
+    // null = untouched: the field follows what the watch has, even if a read lands while open.
+    var reminderEdit by remember { mutableStateOf<Boolean?>(null) }
+    var goalEdit by remember { mutableStateOf<String?>(null) }
+    val reminderOn = reminderEdit ?: reminder ?: false
+    val goalText = goalEdit ?: goal?.toString() ?: ""
+    val goalValue = goalEdit?.toIntOrNull()
+    val goalValid = goalEdit == null || goalValue != null && goalValue in GOAL_RANGE
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { AppText(stringResource(R.string.steps_settings)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                // The whole row is the switch, so TalkBack reads the label with its state.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.toggleable(
+                        value = reminderOn,
+                        role = Role.Switch,
+                        onValueChange = { reminderEdit = it },
+                    ),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        AppText(stringResource(R.string.steps_reminder), style = MaterialTheme.typography.bodyLarge)
+                        AppText(
+                            stringResource(R.string.steps_reminder_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = reminderOn,
+                        onCheckedChange = null,
+                    )
+                }
+                OutlinedTextField(
+                    value = goalText,
+                    // Rejects other input instead of reshaping it into a different number.
+                    onValueChange = { text -> if (text.length <= 6 && text.all(Char::isDigit)) goalEdit = text },
+                    label = { AppText(stringResource(R.string.steps_goal_label)) },
+                    supportingText = { AppText(stringResource(R.string.steps_goal_range)) },
+                    isError = !goalValid,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    trailingIcon = {
+                        Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
+                    },
+                    // The dark theme's outline is close to the dialog colour; without focus the
+                    // field would not look editable.
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        unfocusedTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = goalValid,
+                onClick = {
+                    val newReminder = reminderEdit?.takeIf { it != reminder }
+                    val newGoal = goalValue?.takeIf { it != goal }
+                    onSave(newReminder, newGoal)
+                },
+            ) { AppText(stringResource(R.string.steps_settings_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { AppText(stringResource(android.R.string.cancel)) }
+        },
+    )
+}
+
+/** The watch's own setting range (operation guide 3565); it also takes values between steps. */
+private val GOAL_RANGE = 1_000..50_000
 
 @Composable
 private fun ChartLabel(text: String, modifier: Modifier = Modifier) {

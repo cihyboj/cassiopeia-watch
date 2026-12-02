@@ -7,6 +7,7 @@ import com.beamburst.casswatch.data.local.CurrentWatchSelector
 import com.beamburst.casswatch.steps.StepHistory
 import com.beamburst.casswatch.steps.StepHistoryMerge
 import com.beamburst.casswatch.steps.StepHistoryStore
+import com.beamburst.casswatch.steps.StepSyncer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,6 +31,11 @@ data class StepsChartModel(
     /** The last 7 days, oldest first, ending with [today]. */
     val week: List<Pair<LocalDate, Int?>>,
     val lastReadAtMs: Long?,
+    /** Step settings: the pending choice, else what the watch has; null = unknown. */
+    val reminder: Boolean? = null,
+    val goalSetting: Int? = null,
+    /** A settings change the watch has not confirmed yet. */
+    val profilePending: Boolean = false,
 )
 
 internal fun stepsChartModel(history: StepHistory, today: LocalDate): StepsChartModel? {
@@ -43,6 +49,9 @@ internal fun stepsChartModel(history: StepHistory, today: LocalDate): StepsChart
             date to history.days[date]?.steps
         },
         lastReadAtMs = history.fetchedAtMs,
+        reminder = StepHistoryMerge.shownReminder(history),
+        goalSetting = StepHistoryMerge.shownGoal(history),
+        profilePending = history.profilePending,
     )
 }
 
@@ -51,7 +60,8 @@ internal fun stepsChartModel(history: StepHistory, today: LocalDate): StepsChart
 class StepsViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     store: StepHistoryStore,
-    watchSelector: CurrentWatchSelector,
+    private val watchSelector: CurrentWatchSelector,
+    private val stepSyncer: StepSyncer,
 ) : ViewModel() {
 
     val history: StateFlow<StepHistory?> = watchSelector.selected
@@ -60,6 +70,11 @@ class StepsViewModel @Inject constructor(
 
     private val _readingEnabled = MutableStateFlow(StepHistoryStore.isReadingEnabled(context))
     val readingEnabled: StateFlow<Boolean> = _readingEnabled.asStateFlow()
+
+    /** Null = unchanged. */
+    fun setStepSettings(reminder: Boolean?, goal: Int?) {
+        watchSelector.currentAddress()?.let { stepSyncer.setProfile(it, reminder, goal) }
+    }
 
     fun setReadingEnabled(enabled: Boolean) {
         _readingEnabled.value = enabled
