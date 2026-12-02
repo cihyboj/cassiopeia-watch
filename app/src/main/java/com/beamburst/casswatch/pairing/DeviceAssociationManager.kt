@@ -32,6 +32,7 @@ class DeviceAssociationManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val repository: GShockRepository,
     private val alarmCoordinator: AlarmSchedulingCoordinator,
+    private val connectionSession: com.beamburst.casswatch.data.local.WatchConnectionSession,
 ) {
     var pendingCrashLog by mutableStateOf<String?>(null)
 
@@ -102,9 +103,25 @@ class DeviceAssociationManager @Inject constructor(
         return LocationManagerCompat.isLocationEnabled(locationManager)
     }
 
+    /**
+     * Re-registers watch detection after something may have dropped it (Bluetooth turned off
+     * and on clears all BLE scans, CDM's own included). The fallback scan is always restarted;
+     * CDM observation is stopped and started again only while no watch is connected, because
+     * stopping it then could unbind the companion service mid-sync. See [PresenceRearm].
+     */
+    fun rearm(reason: String) = syncAssociations(rearmReason = reason)
+
     @SuppressLint("NewApi")
-    fun syncAssociations() = AppScopes.io.launch {
+    fun syncAssociations(rearmReason: String? = null) = AppScopes.io.launch {
         syncMutex.withLock {
+            val rearm = rearmReason != null
+            if (rearm && !isBluetoothOn()) {
+                // Scans cannot be registered now; the Bluetooth-on listener or the next check does it.
+                Timber.i("Presence re-arm skipped (%s): Bluetooth is off", rearmReason)
+                activeScanAddresses = null
+                return@withLock
+            }
+            if (rearm) Timber.i("Presence re-arm (%s)", rearmReason)
             // 1. Get the list of associations the system knows about
             val systemAssociations = repository.getAssociationsWithNames(context)
 
@@ -160,6 +177,7 @@ class DeviceAssociationManager @Inject constructor(
                             associationInfo = associationInfo,
                             macAddress = macAddress,
                             shouldObserve = macAddress in finalActiveAddresses,
+                            refresh = rearm,
                         )
                     }
                 }
@@ -170,6 +188,7 @@ class DeviceAssociationManager @Inject constructor(
                             cdm = cdm,
                             macAddress = mac,
                             shouldObserve = mac in finalActiveAddresses,
+                            refresh = rearm,
                         )
                     }
                 }
@@ -180,16 +199,28 @@ class DeviceAssociationManager @Inject constructor(
             }
 
             // Start fallback scan for all active addresses (runs on all API levels)
-            startFallbackScan(finalActiveAddresses.toList())
+            startFallbackScan(finalActiveAddresses.toList(), force = rearm)
         }
     }
+
+    /**
+     * No connection running or being set up. Checked right before each CDM stop: stopping
+     * observation of a present device can unbind the companion service mid-connection.
+     */
+    private fun isIdle(): Boolean =
+        connectionSession.state.value is com.beamburst.casswatch.data.local.WatchConnectionSession.Disconnected &&
+            !repository.isConnected()
+
+    private fun isBluetoothOn(): Boolean =
+        context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter?.isEnabled == true
 
     @SuppressLint("NewApi")
     private fun manageRequestBasedDevicePresence(
         cdm: android.companion.CompanionDeviceManager,
         associationInfo: android.companion.AssociationInfo,
         macAddress: String,
-        shouldObserve: Boolean
+        shouldObserve: Boolean,
+        refresh: Boolean = false,
     ) {
         try {
             val request = android.companion.ObservingDevicePresenceRequest.Builder()
@@ -197,6 +228,9 @@ class DeviceAssociationManager @Inject constructor(
                 .build()
 
             if (shouldObserve) {
+                // CDM ignores a start for an association it still lists as observed, even after
+                // its scan was lost; stopping first makes it register the scan again.
+                if (refresh && isIdle()) cdm.stopObservingDevicePresence(request)
                 cdm.startObservingDevicePresence(request)
                 Timber.d("CDM presence started (request-based) for $macAddress")
             } else {
@@ -235,9 +269,12 @@ class DeviceAssociationManager @Inject constructor(
         cdm: android.companion.CompanionDeviceManager,
         macAddress: String,
         shouldObserve: Boolean,
+        refresh: Boolean = false,
     ) {
         try {
             if (shouldObserve) {
+                @Suppress("DEPRECATION")
+                if (refresh && isIdle()) cdm.stopObservingDevicePresence(macAddress)
                 repository.startObservingDevicePresence(context, macAddress)
                 Timber.d("CDM presence started (address-based) for $macAddress")
             } else {
@@ -259,14 +296,14 @@ class DeviceAssociationManager @Inject constructor(
     }
 
     @SuppressLint("MissingPermission")
-    private fun startFallbackScan(addresses: List<String>) {
+    private fun startFallbackScan(addresses: List<String>, force: Boolean = false) {
         val newAddressesSet = addresses
             .map { Utils.sanitizeMacAddress(it) }
             .filter { it.isNotBlank() }
             .toSet()
 
         // Optimization: If the addresses haven't changed, don't restart the scan
-        if (activeScanAddresses == newAddressesSet) {
+        if (!force && activeScanAddresses == newAddressesSet) {
             Timber.d("Fallback scan already running for these addresses. Skipping restart.")
             return
         }

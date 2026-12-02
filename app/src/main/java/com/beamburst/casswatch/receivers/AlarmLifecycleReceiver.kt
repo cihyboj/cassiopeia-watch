@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.SystemClock
 import com.beamburst.casswatch.ui.alarms.alarmStateAfterPhoneClockChange
 import com.beamburst.casswatch.ui.alarms.PhoneFallbackReceiver
+import com.beamburst.casswatch.pairing.PresenceRearm
 import android.app.PendingIntent
 import android.net.Uri
 import com.beamburst.casswatch.utils.LocalDataStorage
@@ -52,6 +53,9 @@ class AlarmLifecycleReceiver : BroadcastReceiver() {
             }
         }
         coordinator.reconcileAll()
+        // An app update clears alarms; time and exact-alarm changes move the re-arm too.
+        runCatching { PresenceRearm.schedule(context.applicationContext) }
+            .onFailure { Timber.w(it, "Cannot schedule the presence re-arm") }
     }
 
 }

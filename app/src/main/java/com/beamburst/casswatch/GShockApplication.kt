@@ -37,6 +37,7 @@ import com.beamburst.casswatch.utils.CrashReportHelper
 import com.beamburst.casswatch.utils.SyncHistoryLogger
 import com.beamburst.casswatch.utils.WatchTimeProvider
 import com.beamburst.casswatch.utils.WatchTimeWriter
+import com.beamburst.casswatch.pairing.PresenceRearm
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -108,6 +109,8 @@ class GShockApplication : Application(), IScreenManager {
         watchTimeProvider.refreshNtpInBackground()
         AppScopes.io.launch {
             deviceAssociationManager.init()
+            // Opening the app re-arms detection for real, so both alarms can start afresh.
+            PresenceRearm.rearmNow(this@GShockApplication, "App opened")
         }
     }
 
@@ -121,6 +124,12 @@ class GShockApplication : Application(), IScreenManager {
         installGlobalExceptionHandler()
         AppScopes.io.launch {
             alarmSchedulingCoordinator.reconcileAll()
+        }
+        // Watch detection must survive Bluetooth being turned off and on (see PresenceRearm).
+        PresenceRearm.registerStateListener(this)
+        AppScopes.io.launch {
+            runCatching { PresenceRearm.schedule(this@GShockApplication, keepEarlier = true) }
+                .onFailure { Timber.e(it, "Cannot schedule the presence re-arm") }
         }
         ActivityProvider.initialize(this)
         eventHandler =
