@@ -122,9 +122,12 @@ object StepHistoryMerge {
     /** What the switch shows: the pending choice, else what the watch has. */
     fun shownReminder(history: StepHistory): Boolean? = history.reminderWanted ?: history.reminder
 
-    /** Choosing what the watch already has cancels a pending change. */
+    /**
+     * Every choice stays pending until a read from the watch shows it, even one equal to the
+     * last known value: a write of the opposite choice may still be on its way to the watch.
+     */
     fun wantReminder(history: StepHistory, on: Boolean): StepHistory =
-        history.copy(reminderWanted = on.takeIf { it != history.reminder })
+        history.copy(reminderWanted = on)
 
     /** An hour's count only grows; a slot the watch no longer returns keeps its known value. */
     private fun mergeHourly(old: List<Int?>, new: List<Int?>): List<Int?> =

@@ -160,8 +160,11 @@ class StepHistoryMergeTest {
         assertNull(confirmed.reminderWanted)
         assertEquals(true, confirmed.reminder)
 
-        // Choosing what the watch already has cancels the pending change.
-        assertNull(StepHistoryMerge.wantReminder(wanted, false).reminderWanted)
+        // Switching back while the ON write is in flight: OFF stays pending past the ON read-back.
+        val back = StepHistoryMerge.wantReminder(wanted, false)
+        assertEquals(false, back.reminderWanted)
+        assertEquals(false, StepHistoryMerge.withProfile(back, 12345, true, day).reminderWanted)
+        assertNull(StepHistoryMerge.withProfile(back, 12345, false, day).reminderWanted)
     }
 
     @Test

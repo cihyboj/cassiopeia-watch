@@ -104,7 +104,15 @@ class StepSyncer @Inject constructor(
             readError = e.message ?: e::class.java.simpleName
         }
         val actions = persist(address, trigger, data, readError, closed = false, clock = clock, record = !readGoal)
-        if (!readGoal || actions == null) return
+        if (!readGoal) return
+        if (actions == null) {
+            // The step read failed (already recorded); a pending Step Reminder is still sent.
+            if (store.load(address).reminderWanted == null) return
+            val reminderActions = mutableListOf<String>()
+            val error = syncProfileCatching(api, address, reminderActions, budgetMs, force = false)
+            recordResult(address, trigger, success = error == null, error = error, actions = reminderActions)
+            return
+        }
         val goalError = syncProfileCatching(api, address, actions, budgetMs, force = false)
         recordResult(address, trigger, success = goalError == null, error = goalError, actions = actions)
     }
@@ -120,6 +128,8 @@ class StepSyncer @Inject constructor(
             if (api.isAutoTimeStarted()) return@launch
             try {
                 coordinator.withSession(ready) { check ->
+                    // Only known once the connection is initialized; withSession waits for that.
+                    if (api.isAutoTimeStarted()) return@withSession
                     if (store.load(address).reminderWanted == null) return@withSession
                     val actions = mutableListOf<String>()
                     val error = syncProfileCatching(api.guardWrites(check), address, actions, NORMAL_CONNECTION_BUDGET_MS, force = true)
