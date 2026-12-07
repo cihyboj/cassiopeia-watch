@@ -518,4 +518,10 @@
     <string name="find_phone_notifications_blocked">Find my phone rings even without notifications, but then there is no Stop button on the phone, only a second press on the watch. Allow app notifications and the Find phone channel in Settings.</string>
     <string name="phone_alarm_backup">Phone alarm backup</string>
     <string name="phone_alarm_backup_description">When the watch cannot ring an alarm, asks the phone’s Clock app to create one shortly before ring time. This app cannot remove those Clock alarms later.</string>
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy_policy">Privacy policy</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_privacy_policy_url" translatable="false">https://cihyboj.github.io/cassiopeia-watch/</string>
+    <string name="about_source_code_url" translatable="false">https://github.com/cihyboj/cassiopeia-watch</string>
 </resources>

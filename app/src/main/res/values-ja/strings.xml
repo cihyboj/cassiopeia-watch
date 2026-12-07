@@ -238,4 +238,8 @@
     <string name="find_phone_notifications_blocked">「電話を探す」は通知がなくても鳴りますが、その場合は電話に停止ボタンが表示されず、時計のボタンをもう一度押すしか止める方法がありません。設定でアプリの通知と Find phone チャンネルを許可してください。</string>
     <string name="phone_alarm_backup">スマートフォンの予備アラーム</string>
     <string name="phone_alarm_backup_description">腕時計でアラームを鳴らせない場合、予定時刻の少し前にスマートフォンの時計アプリへアラームの作成を要求します。このアプリでは、作成された時計アプリのアラームを後から削除できません。</string>
+    <string name="about_title">このアプリについて</string>
+    <string name="about_version">バージョン %1$s</string>
+    <string name="about_privacy_policy">プライバシーポリシー</string>
+    <string name="about_source_code">ソースコード</string>
 </resources>

@@ -236,6 +236,7 @@ fun SettingsList(
     NtpTimeSettingsCard(settingsViewModel)
     if (WatchInfo.hasStepCounter) StepReadingCard()
     BackupSection()
+    AboutSection()
 }
 
 @Composable
