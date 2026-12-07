@@ -25,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.avmedia.gshockapi.EventAction
 import org.avmedia.gshockapi.ProgressEvents
@@ -45,6 +46,10 @@ fun AppSnackbar(message: String) {
 fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    // Captured once by the DisposableEffect(Unit) callback below; callbacks arrive
+    // serially on Main, so plain locals are enough for this bookkeeping.
+    var showJob: Job? = null
+    var lastMessage: String? = null
     val subscriberId = "PopupMessageReceiver-${System.identityHashCode(snackbarHostState)}"
 
     DisposableEffect(Unit) {
@@ -56,7 +61,21 @@ fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
                             // lost). Safe-cast — a null/non-String payload must not throw.
                             val message = ProgressEvents.getPayload("SnackbarMessage") as? String
                             if (message != null) {
-                                scope.launch {
+                                // Newest message wins: repeated taps used to queue a
+                                // snackbar each (~4 s apiece), so stale messages kept
+                                // appearing long afterwards. Skip a message identical to the
+                                // newest one still being shown, and replace any other one
+                                // immediately. Compare with the newest accepted request, not
+                                // currentSnackbarData: after A -> B a cancelled A can still be
+                                // on screen briefly, and a second A must not be dropped then.
+                                // Cancelling the previous job also dismisses its snackbar
+                                // or drops it from the host's queue.
+                                if (showJob?.isActive == true && lastMessage == message) {
+                                    return@EventAction
+                                }
+                                showJob?.cancel()
+                                lastMessage = message
+                                showJob = scope.launch {
                                     snackbarHostState.showSnackbar(
                                             message = message,
                                             duration = duration
