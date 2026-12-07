@@ -232,4 +232,8 @@ Después del segundo pitido doble, la app mostrará la pantalla de ajuste de hor
     <string name="find_phone_notifications_blocked">Buscar mi teléfono suena incluso sin notificaciones, pero entonces no hay botón Detener en el teléfono, solo una segunda pulsación en el reloj. Permite las notificaciones de la app y el canal Find phone en Ajustes.</string>
     <string name="phone_alarm_backup">Alarma de respaldo en el teléfono</string>
     <string name="phone_alarm_backup_description">Cuando el reloj no puede hacer sonar una alarma, pide a la app Reloj del teléfono que cree una poco antes de la hora prevista. Esta app no puede eliminar esas alarmas después.</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_privacy_policy">Política de privacidad</string>
+    <string name="about_source_code">Código fuente</string>
 </resources>

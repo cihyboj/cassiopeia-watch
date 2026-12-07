@@ -55,6 +55,19 @@ if [ "$VERSION_CODE" -le "$PREVIOUS_CODE" ]; then
     exit 1
 fi
 
+# Google Play and F-Droid show the Fastlane changelog, limited to 500 characters.
+# The full notes stay in RELEASE_NOTES_NEXT.md (GitHub release and PR body).
+STORE_NOTES=RELEASE_NOTES_STORE.md
+if [ -z "$(git show "origin/main:$STORE_NOTES" 2>/dev/null)" ]; then
+    echo "❌ $STORE_NOTES must contain a short plain-text summary on origin/main (at most 500 characters)."
+    exit 1
+fi
+STORE_NOTES_LENGTH=$(git show "origin/main:$STORE_NOTES" | python3 -c 'import sys; print(len(sys.stdin.read().strip()))')
+if [ "$STORE_NOTES_LENGTH" -gt 500 ]; then
+    echo "❌ $STORE_NOTES has $STORE_NOTES_LENGTH characters; Google Play accepts at most 500."
+    exit 1
+fi
+
 # Check everything that can be checked before creating the branch, so a failed
 # precondition leaves nothing to clean up.
 if [ -z "$(git show origin/main:RELEASE_NOTES_NEXT.md 2>/dev/null)" ]; then
@@ -96,7 +109,7 @@ rm -f app/build.gradle.bak
 CHANGELOG_PATH="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
 echo "📂 Creating changelog at $CHANGELOG_PATH..."
 mkdir -p "$(dirname "$CHANGELOG_PATH")"
-cp RELEASE_NOTES_NEXT.md "$CHANGELOG_PATH"
+python3 -c 'import sys; print(open(sys.argv[1], encoding="utf-8").read().strip())' "$STORE_NOTES" > "$CHANGELOG_PATH"
 
 echo "💾 Committing release preparation..."
 git add app/build.gradle "$CHANGELOG_PATH"

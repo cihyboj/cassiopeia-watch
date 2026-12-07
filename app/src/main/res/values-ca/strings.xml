@@ -238,4 +238,8 @@
     <string name="find_phone_notifications_blocked">Troba el meu telèfon sona fins i tot sense notificacions, però llavors no hi ha cap botó Atura al telèfon, només una segona pulsació al rellotge. Permet les notificacions de l’app i el canal Find phone a Configuració.</string>
     <string name="phone_alarm_backup">Alarma de reserva al telèfon</string>
     <string name="phone_alarm_backup_description">Quan el rellotge no pot fer sonar una alarma, demana a l’aplicació Rellotge del telèfon que en creï una poc abans de l’hora prevista. Aquesta aplicació no pot eliminar aquestes alarmes més endavant.</string>
+    <string name="about_title">Quant a</string>
+    <string name="about_version">Versió %1$s</string>
+    <string name="about_privacy_policy">Política de privadesa</string>
+    <string name="about_source_code">Codi font</string>
 </resources>

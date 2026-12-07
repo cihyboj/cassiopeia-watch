@@ -222,4 +222,8 @@ A második dupla hangjelzés után az alkalmazás megjeleníti az időbeállít�
     <string name="find_phone_notifications_blocked">A Telefon keresése értesítések nélkül is csörög, de ekkor a telefonon nincs Leállítás gomb, csak az óra gombjának újbóli megnyomása. Engedélyezd az alkalmazás értesítéseit és a Find phone csatornát a Beállításokban.</string>
     <string name="phone_alarm_backup">Tartalék ébresztő a telefonon</string>
     <string name="phone_alarm_backup_description">Ha a karóra nem tudja megszólaltatni az ébresztőt, röviddel az ébresztés előtt megkéri a telefon Óra alkalmazását egy ébresztő létrehozására. Ez az alkalmazás később nem tudja törölni ezeket az ébresztőket.</string>
+    <string name="about_title">Névjegy</string>
+    <string name="about_version">Verzió: %1$s</string>
+    <string name="about_privacy_policy">Adatvédelmi irányelvek</string>
+    <string name="about_source_code">Forráskód</string>
 </resources>

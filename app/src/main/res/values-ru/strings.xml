@@ -231,4 +231,8 @@
     <string name="find_phone_notifications_blocked">«Найти телефон» звонит и без уведомлений, но тогда на телефоне нет кнопки «Стоп», только повторное нажатие на часах. Разрешите уведомления приложения и канал Find phone в настройках.</string>
     <string name="phone_alarm_backup">Резервный будильник на телефоне</string>
     <string name="phone_alarm_backup_description">Если часы не могут подать сигнал, незадолго до времени звонка запрашивает создание будильника в приложении «Часы» на телефоне. Это приложение не сможет удалить такие будильники позднее.</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_privacy_policy">Политика конфиденциальности</string>
+    <string name="about_source_code">Исходный код</string>
 </resources>

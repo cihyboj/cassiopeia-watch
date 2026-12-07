@@ -223,4 +223,8 @@
     <string name="find_phone_notifications_blocked">“查找手机”在没有通知时也会响铃，但手机上不会显示“停止”按钮，只能再次按手表按钮停止。请在设置中允许应用通知和 Find phone 通知渠道。</string>
     <string name="phone_alarm_backup">手机备用闹钟</string>
     <string name="phone_alarm_backup_description">当手表无法响铃时，会在预定时间前不久请求手机的时钟应用创建闹钟。本应用之后无法删除这些时钟闹钟。</string>
+    <string name="about_title">关于</string>
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_privacy_policy">隐私政策</string>
+    <string name="about_source_code">源代码</string>
 </resources>
