@@ -1,0 +1,6 @@
+[submodule "libs/GShockAPI"]
+	path = libs/GShockAPI
+	url = https://github.com/cihyboj/GShockAPI.git
+[submodule "libs/RRule"]
+	path = libs/RRule
+	url = https://github.com/PhilJay/RRule.git

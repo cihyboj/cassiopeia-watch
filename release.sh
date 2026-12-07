@@ -72,6 +72,8 @@ if git show-ref --verify --quiet "refs/heads/$RELEASE_BRANCH" ||
 fi
 START_REF=$(git symbolic-ref --quiet --short HEAD || git rev-parse HEAD)
 git switch --no-track -c "$RELEASE_BRANCH" origin/main
+# GShockAPI and RRule are built from submodules; match the commits main pins.
+git submodule update --init
 
 # From here on a failure leaves the release branch checked out; say how to recover.
 on_failure() {

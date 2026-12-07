@@ -14,17 +14,17 @@ compiler, Android Gradle Plugin) and test-only libraries are not shipped and are
 The APK also contains this file, `LICENSE` and `NOTICE` under `assets/`.
 
 Direct dependencies: GShockAPI (fork), RRule, Gson, Timber, Dagger/Hilt, AndroidX (core, appcompat,
-constraintlayout, lifecycle, navigation, exifinterface, datastore, hilt, compose), Material 3 for
-Compose, ConstraintLayout Compose, Compose Material icons, `transport-api`. Everything else is
-transitive.
+constraintlayout, lifecycle, navigation, datastore, hilt, compose), Material 3 for
+Compose, ConstraintLayout Compose, Compose Material icons. Everything else is
+transitive. GShockAPI and RRule are compiled from source, from the git submodules in
+`libs/`, rather than downloaded as binaries.
 
 ## Non-AndroidX modules
 
 | Group | Modules and resolved versions | Licence | Project |
 |---|---|---|---|
-| `com.github.PhilJay` | `RRule` 1.0.3 | Apache-2.0 (GitHub repository licence) | https://github.com/PhilJay/RRule |
-| `com.github.cihyboj` | `GShockAPI` de94381 | MIT | https://github.com/cihyboj/GShockAPI |
-| `com.google.android.datatransport` | `transport-api` 4.1.1 | Apache-2.0 | https://developer.android.com/ |
+| `com.github.PhilJay` | `RRule` 1.0.3 (built from source, `libs/RRule`) | Apache-2.0 (GitHub repository licence) | https://github.com/PhilJay/RRule |
+| `com.github.cihyboj` | `GShockAPI` de94381 (built from source, `libs/GShockAPI`) | MIT | https://github.com/cihyboj/GShockAPI |
 | `com.google.android.material` | `material` 1.4.0 | Apache-2.0 | https://github.com/material-components/material-components-android |
 | `com.google.code.findbugs` | `jsr305` 3.0.2 | Apache-2.0 | https://findbugs.sourceforge.net/ |
 | `com.google.code.gson` | `gson` 2.13.2 | Apache-2.0 | https://github.com/google/gson |
@@ -38,7 +38,7 @@ transitive.
 | `no.nordicsemi.android` | `ble` 2.11.0 | BSD-3-Clause | https://github.com/NordicSemiconductor/Android-BLE-Library |
 | `no.nordicsemi.android.kotlin.ble` | `client` 1.3.1, `client-android` 1.3.1, `client-api` 1.3.1, `client-mock` 1.3.1, `core` 1.3.1, `mock` 1.3.1, `server-api` 1.3.1 | BSD-3-Clause | https://github.com/NordicSemiconductor/Kotlin-BLE-Library |
 | `org.jetbrains` | `annotations` 23.0.0 | Apache-2.0 | https://github.com/JetBrains/java-annotations |
-| `org.jetbrains.kotlin` | `kotlin-android-extensions-runtime` 2.1.0, `kotlin-parcelize-runtime` 2.1.0, `kotlin-stdlib` 2.2.0, `kotlin-stdlib-common` 2.2.0, `kotlin-stdlib-jdk7` 1.8.0, `kotlin-stdlib-jdk8` 1.8.0 | Apache-2.0 | https://kotlinlang.org/ |
+| `org.jetbrains.kotlin` | `kotlin-android-extensions-runtime` 2.1.0, `kotlin-parcelize-runtime` 2.1.0, `kotlin-stdlib` 2.2.0, `kotlin-stdlib-common` 2.2.0 | Apache-2.0 | https://kotlinlang.org/ |
 | `org.jetbrains.kotlinx` | `kotlinx-coroutines-android` 1.9.0, `kotlinx-coroutines-bom` 1.9.0, `kotlinx-coroutines-core` 1.9.0, `kotlinx-coroutines-core-jvm` 1.9.0, `kotlinx-serialization-bom` 1.7.3, `kotlinx-serialization-core` 1.7.3, `kotlinx-serialization-core-jvm` 1.7.3, `kotlinx-serialization-json` 1.7.3, `kotlinx-serialization-json-jvm` 1.7.3 | Apache-2.0 | https://github.com/Kotlin/kotlinx.coroutines and https://github.com/Kotlin/kotlinx.serialization |
 | `org.jspecify` | `jspecify` 1.0.0 | Apache-2.0 | https://jspecify.org/ |
 | `org.slf4j` | `slf4j-api` 2.0.13 | MIT (see below) | https://www.slf4j.org |
@@ -75,7 +75,6 @@ All Apache-2.0 per their POMs, except as noted.
 | `androidx.drawerlayout` | `drawerlayout` 1.1.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | `androidx.dynamicanimation` | `dynamicanimation` 1.0.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | `androidx.emoji2` | `emoji2` 1.4.0, `emoji2-views-helper` 1.4.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
-| `androidx.exifinterface` | `exifinterface` 1.4.2 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | `androidx.fragment` | `fragment` 1.6.2, `fragment-ktx` 1.6.2 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | `androidx.graphics` | `graphics-path` 1.0.1 | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | `androidx.hilt` | `hilt-lifecycle-viewmodel` 1.3.0, `hilt-lifecycle-viewmodel-compose` 1.3.0, `hilt-navigation-compose` 1.3.0, `hilt-navigation-fragment` 1.3.0 | Apache-2.0 | https://developer.android.com/jetpack/androidx |

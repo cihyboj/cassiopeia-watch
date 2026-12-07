@@ -68,6 +68,12 @@ android {
     sourceSets {
         main.assets.srcDir(layout.buildDirectory.dir('generated/noticeAssets'))
     }
+    dependenciesInfo {
+        // AGP otherwise adds an encrypted dependency report to the APK signing block,
+        // which F-Droid rejects. The App Bundle keeps it for Play.
+        includeInApk = false
+        includeInBundle = true
+    }
     lint {
         disable 'TypographyFractions', 'TypographyQuotes'
         // Pre-existing issues are grandfathered here; new lint errors still fail the build.
@@ -94,8 +100,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
-    implementation(libs.androidx.exifinterface)
-    implementation libs.transport.api
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation("org.json:json:20231013")
@@ -104,9 +108,8 @@ dependencies {
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     kapt(libs.androidx.hilt.compiler)
-    implementation(libs.androidx.exifinterface)
     implementation(libs.gson)
-    implementation(libs.rrule)
+    implementation(project(':rrule'))
     implementation (libs.timber)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.androidx.hilt.navigation.fragment)
