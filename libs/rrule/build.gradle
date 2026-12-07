@@ -1,0 +1,25 @@
+// Builds RRule (https://github.com/PhilJay/RRule, Apache-2.0) from the libs/RRule
+// submodule. Its own build script targets Gradle 5 and Kotlin 1.3, so it is not used.
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+        // The upstream sources use String.toUpperCase() and similar, which are errors
+        // from API version 2.1; compile against 1.9 so the code stays unmodified.
+        apiVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_1_9
+        languageVersion = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_1_9
+    }
+    sourceSets {
+        main {
+            kotlin.srcDirs = ['../RRule/src/main/kotlin']
+        }
+    }
+}

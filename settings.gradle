@@ -11,8 +11,17 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = "https://jitpack.io" }
     }
 }
 rootProject.name = "Cassiopeia Watch"
 include ':app'
+
+// Libraries built from source (git submodules in libs/), so every build, including
+// F-Droid's, compiles the same code. Run `git submodule update --init` after cloning.
+include ':rrule'
+project(':rrule').projectDir = file('libs/rrule')
+includeBuild('libs/GShockAPI') {
+    dependencySubstitution {
+        substitute(module('com.github.cihyboj:GShockAPI')).using(project(':api'))
+    }
+}

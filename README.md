@@ -139,14 +139,14 @@ The release notes for each version list further limitations.
 
 ## Building from source
 
-Requirements: JDK 21 and the Android SDK (compile SDK 36). If your environment does not provide the SDK location, create `local.properties` containing `sdk.dir=/path/to/Android/Sdk`.
+Requirements: JDK 21, the Android SDK (compile SDK 36) and the git submodules (`git clone --recurse-submodules`, or `git submodule update --init`). Set `ANDROID_HOME` to the SDK location: `local.properties` with `sdk.dir=…` is read by the app build but not by the GShockAPI build included from `libs/GShockAPI`.
 
 ```
 ./gradlew assembleDebug
 ./gradlew test lint
 ```
 
-The app builds against a fork of the GShockAPI library, `com.github.cihyboj:GShockAPI`, pinned to commit `de94381d61d1f7bf4bd1e3e5411453243706250d` and resolved through [JitPack](https://jitpack.io). The fork (MIT licence, Copyright Ivo Zivkov) changes how the time is written to the watch: it removes an incorrect manual DST adjustment, writes the sub-second field of the time packet correctly, adds a `primeTimeCache()` call, keeps the auto-sync hour when settings are written, reads the ABL-100WE step counter, keeps the Step Reminder when the step goal is written, and reports a connection only once the watch is ready. Release builds need signing credentials supplied through environment variables; see `app/build.gradle`.
+The app builds against a fork of the GShockAPI library, `com.github.cihyboj:GShockAPI`, pinned to commit `de94381d61d1f7bf4bd1e3e5411453243706250d` and built from source as the git submodule `libs/GShockAPI` (RRule is built the same way from `libs/RRule`). Clone with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone. The fork (MIT licence, Copyright Ivo Zivkov) changes how the time is written to the watch: it removes an incorrect manual DST adjustment, writes the sub-second field of the time packet correctly, adds a `primeTimeCache()` call, keeps the auto-sync hour when settings are written, reads the ABL-100WE step counter, keeps the Step Reminder when the step goal is written, and reports a connection only once the watch is ready. Release builds need signing credentials supplied through environment variables; see `app/build.gradle`.
 
 ## Privacy
 

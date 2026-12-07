@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Cassiopeia Watch** is an unofficial open-source Android app (package `com.beamburst.casswatch`) that controls Casio Bluetooth watches without requiring a Casio account. Its target and only tested device is the Casio ABL-100WE; other watches that GShockAPI supports may work but are untested. It syncs time, calendar events, and alarms, and lets watch buttons trigger phone actions (find phone, automation broadcasts).
 
-The core BLE protocol is entirely encapsulated in an external library, **GShockAPI** (`com.github.cihyboj:GShockAPI` via JitPack — a maintained fork of the upstream library, pinned by commit in `gradle/libs.versions.toml`). This app never talks to BLE directly — all watch communication goes through `GShockRepository`, which delegates to `GShockAPI` via Kotlin's `by` delegation. The library's Java package remains `org.avmedia.gshockapi`.
+The core BLE protocol is entirely encapsulated in an external library, **GShockAPI** (a maintained fork of the upstream library, `github.com/cihyboj/GShockAPI`, built from source as the git submodule `libs/GShockAPI` and substituted for `com.github.cihyboj:GShockAPI` in `settings.gradle`; the submodule commit is the pin). This app never talks to BLE directly — all watch communication goes through `GShockRepository`, which delegates to `GShockAPI` via Kotlin's `by` delegation. The library's Java package remains `org.avmedia.gshockapi`.
 
 ## Build Commands
 
@@ -140,7 +140,7 @@ Sync outcomes are recorded via `SyncHistoryLogger`/`SyncHistoryStore` and shown 
 - Jetpack Compose (Material3) + ConstraintLayout Compose
 - Hilt 2.57.2 for DI
 - DataStore Preferences for local storage
-- RRule for calendar recurrence rule parsing
+- RRule for calendar recurrence rule parsing (built from the `libs/RRule` submodule via `libs/rrule/build.gradle`)
 - Timber for logging
 - Gson for JSON persistence
-- GShockAPI (external library, `com.github.cihyboj:GShockAPI` via JitPack)
+- GShockAPI (external library, git submodule `libs/GShockAPI`; clone with `--recurse-submodules` or run `git submodule update --init`)
