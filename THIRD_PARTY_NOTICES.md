@@ -24,7 +24,7 @@ transitive. GShockAPI and RRule are compiled from source, from the git submodule
 | Group | Modules and resolved versions | Licence | Project |
 |---|---|---|---|
 | `com.github.PhilJay` | `RRule` 1.0.3 (built from source, `libs/RRule`) | Apache-2.0 (GitHub repository licence) | https://github.com/PhilJay/RRule |
-| `com.github.cihyboj` | `GShockAPI` de94381 (built from source, `libs/GShockAPI`) | MIT | https://github.com/cihyboj/GShockAPI |
+| `com.github.cihyboj` | `GShockAPI` 2e80025 (built from source, `libs/GShockAPI`) | MIT | https://github.com/cihyboj/GShockAPI |
 | `com.google.android.material` | `material` 1.4.0 | Apache-2.0 | https://github.com/material-components/material-components-android |
 | `com.google.code.findbugs` | `jsr305` 3.0.2 | Apache-2.0 | https://findbugs.sourceforge.net/ |
 | `com.google.code.gson` | `gson` 2.13.2 | Apache-2.0 | https://github.com/google/gson |
@@ -104,12 +104,12 @@ All Apache-2.0 per their POMs, except as noted.
 ### GShockAPI (MIT)
 
 Cassiopeia Watch builds against a fork of GShockAPI at commit
-`de94381d61d1f7bf4bd1e3e5411453243706250d`. The fork adds changes to time
+`2e8002500f9c3606d846e42f03d2c0ca18205b23`. The fork adds changes to time
 setting (removal of an incorrect manual DST adjustment, correct sub-second
 fields in the CURRENT_TIME packet, and a `primeTimeCache()` call), keeps the
 auto-sync hour in the watch settings, reads the ABL-100WE step counter, keeps
-the Step Reminder when the step goal is written, and reports a connection only
-once the watch is ready. The licence
+the Step Reminder when the step goal is written, reports a connection only
+once the watch is ready, and sends empty reminders instead of disabled events. The licence
 text from that repository:
 
 ```

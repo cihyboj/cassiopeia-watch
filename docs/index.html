@@ -12,11 +12,11 @@
 </head>
 <body>
 <h1>Cassiopeia Watch privacy policy</h1>
-<p>Last updated: 21 November 2026. Applies to Cassiopeia Watch (package <code>com.beamburst.casswatch</code>), version 40.10 and later.</p>
+<p>Last updated: 8 December 2026. Applies to Cassiopeia Watch (package <code>com.beamburst.casswatch</code>), version 40.10 and later.</p>
 <p>Cassiopeia Watch is an unofficial, open-source app for Casio Bluetooth watches, developed by volunteers. It is not affiliated with Casio. This policy describes what the app does with data, based on its source code.</p>
 
 <h2>Summary</h2>
-<p>The app has no accounts, no analytics, no advertising and no server of its own. It does not collect, sell or share personal data. Its data stays on your phone, is sent to your watch over Bluetooth, or goes to an NTP time server if you turn that option on.</p>
+<p>The app has no accounts, no analytics, no advertising and no server of its own. The developers receive no data from it, and no data is sold. Its data stays on your phone, is sent to your watch over Bluetooth, goes to an NTP time server if you turn that option on, or leaves the app only along the paths you or Android control that are listed under "What leaves your phone".</p>
 
 <h2>Bluetooth and your watch</h2>
 <p>The app scans for, pairs with and connects to your watch using Bluetooth Low Energy and the Android Companion Device Manager. It exchanges data with the watch to do what you ask: time and time zone, alarms and alarm names, hourly signal, watch settings, calendar reminders, timer values, button presses and battery level. On watches with a step counter (ABL-100WE) the app also reads the step count, the daily step totals and distances, and the step goal from the watch. Data sent to the watch goes only to your watch. The app stores the Bluetooth addresses and names of your paired watches on your phone.</p>
@@ -26,7 +26,7 @@
 
 <h2>Calendar</h2>
 <p>If you grant calendar permission (requested when you open the Events tab), the app reads, from calendars on your phone, the title, start and end time, all-day flag and recurrence rule of events from today up to two years ahead. On watches that support reminders, the app refreshes this list and writes it to the watch automatically: when the watch reconnects (automatic sync), when you press the watch's normal connection button, and when you send events from the Events tab. You do not have to pick events first.</p>
-<p>The first five events in the list are enabled by default; you can change that in the Events tab. The watch has five reminder slots. Enabled events fill them first, and if fewer than five are enabled, the library used by the app fills the unused slots with data from disabled events. So events you have not switched on can still be written to the watch. What is written is the title, the date and time, and the recurrence. The app does not upload calendar data anywhere else.</p>
+<p>The first five events in the list are enabled by default; you can change that in the Events tab. The watch has five reminder slots. Enabled events fill them first; unused slots are written as empty reminders. Disabled events are not written to the watch. (Versions up to 40.11 filled unused slots with data from disabled events, so events you had not switched on could still reach the watch.) What is written is the title, the date and time, and the recurrence. The app does not upload calendar data anywhere else.</p>
 
 <h2>Notifications</h2>
 <p>The app does not read your phone's notifications. It does not request notification access and does not forward notifications to the watch.</p>
@@ -63,6 +63,9 @@
   <li>Phone alarm backup. If you turn it on, alarm times and names can be handed to your phone's clock app (see "Phone alarm backup" above).</li>
   <li>Exported backup files. A file you export is saved wherever the document provider you choose puts it, which may be cloud storage.</li>
 </ul>
+
+<h2>Where you get the app</h2>
+<p>The app may be installed from GitHub releases, Google Play or F-Droid. The app behaves the same whichever source you use. The store you install from may record the installation under its own privacy policy; that is between you and the store, and the developers do not receive that data beyond the aggregate statistics the store shows publishers. A link to this policy is in the app under Settings, About.</p>
 
 <h2>Children</h2>
 <p>The app is not directed at children and collects no personal data from anyone.</p>
