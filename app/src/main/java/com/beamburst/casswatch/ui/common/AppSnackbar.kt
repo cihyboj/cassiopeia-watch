@@ -46,7 +46,10 @@ fun AppSnackbar(message: String) {
 fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    // Captured once by the DisposableEffect(Unit) callback below; callbacks arrive
+    // serially on Main, so plain locals are enough for this bookkeeping.
     var showJob: Job? = null
+    var lastMessage: String? = null
     val subscriberId = "PopupMessageReceiver-${System.identityHashCode(snackbarHostState)}"
 
     DisposableEffect(Unit) {
@@ -61,12 +64,17 @@ fun PopupMessageReceiver(duration: SnackbarDuration = SnackbarDuration.Short) {
                                 // Newest message wins: repeated taps used to queue a
                                 // snackbar each (~4 s apiece), so stale messages kept
                                 // appearing long afterwards. Skip a message identical to the
-                                // one on screen, and replace any other one immediately.
+                                // newest one still being shown, and replace any other one
+                                // immediately. Compare with the newest accepted request, not
+                                // currentSnackbarData: after A -> B a cancelled A can still be
+                                // on screen briefly, and a second A must not be dropped then.
                                 // Cancelling the previous job also dismisses its snackbar
                                 // or drops it from the host's queue.
-                                val current = snackbarHostState.currentSnackbarData
-                                if (current?.visuals?.message == message) return@EventAction
+                                if (showJob?.isActive == true && lastMessage == message) {
+                                    return@EventAction
+                                }
                                 showJob?.cancel()
+                                lastMessage = message
                                 showJob = scope.launch {
                                     snackbarHostState.showSnackbar(
                                             message = message,
