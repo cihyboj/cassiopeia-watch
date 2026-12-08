@@ -186,7 +186,9 @@ object LocalDataStorage {
     }
 
     fun getNtpTimeServer(context: Context): String {
-        val stored = get(context, "ntpTimeServer", NtpTimeSettings.DEFAULT_SERVER).orEmpty()
+        val stored = NtpTimeSettings.migrateStoredServer(
+            get(context, "ntpTimeServer", NtpTimeSettings.DEFAULT_SERVER).orEmpty(),
+        )
         return NtpTimeSettings.normalizeServer(stored) ?: NtpTimeSettings.DEFAULT_SERVER
     }
 

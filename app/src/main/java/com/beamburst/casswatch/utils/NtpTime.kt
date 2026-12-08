@@ -74,7 +74,16 @@ fun WatchTime.syncHistoryActions(
     }
 
 object NtpTimeSettings {
-    const val DEFAULT_SERVER = "pool.ntp.org"
+    // The NTP Pool does not allow apps to use pool.ntp.org as their built-in default
+    // (https://www.ntppool.org/en/vendors.html), so the default is Google Public NTP.
+    const val DEFAULT_SERVER = "time.google.com"
+
+    /** The default up to 40.11. A stored value equal to it was almost always just the default. */
+    const val LEGACY_DEFAULT_SERVER = "pool.ntp.org"
+
+    /** Maps the old built-in default to the current one; any other host is kept. */
+    fun migrateStoredServer(stored: String): String =
+        if (stored.trim().equals(LEGACY_DEFAULT_SERVER, ignoreCase = true)) DEFAULT_SERVER else stored
 
     fun normalizeServer(raw: String): String? {
         val trimmed = raw.trim()
