@@ -117,7 +117,7 @@ Sync outcomes are recorded via `SyncHistoryLogger`/`SyncHistoryStore` and shown 
 
 ### Time source and network use
 
-`WatchTimeProvider`/`WatchTimeWriter` (`utils/NtpTime.kt`) choose the time written to the watch: phone time by default, or an SNTP offset when the user enables the NTP option in Settings (default server `pool.ntp.org`, UDP port 123, off by default). This is the only network use in the app. `docs/index.html` (the privacy policy) and `THIRD_PARTY_NOTICES.md` describe app behaviour and dependencies; keep them in step when permissions, network use, stored data or dependencies change.
+`WatchTimeProvider`/`WatchTimeWriter` (`utils/NtpTime.kt`) choose the time written to the watch: phone time by default, or an SNTP offset when the user enables the NTP option in Settings (default server `time.google.com`, UDP port 123, off by default; the NTP Pool forbids `pool.ntp.org` as an app default, and a stored legacy `pool.ntp.org` is migrated). This is the only network use in the app. `docs/index.html` (the privacy policy) and `THIRD_PARTY_NOTICES.md` describe app behaviour and dependencies; keep them in step when permissions, network use, stored data or dependencies change.
 
 ### Services
 

@@ -35,7 +35,7 @@
 <p>On Android 11 and older, Android requires location permission before an app can receive Bluetooth scan results. The app requests it for that reason only. It does not read, collect or store your location. On Android 12 and newer the app uses the Bluetooth scan permission, declared as not used to derive location.</p>
 
 <h2>Network use</h2>
-<p>The app can query a time server using NTP (UDP port 123) to get a more accurate time to write to the watch. This is off by default and can be turned on in Settings. When on, the app contacts one server, <code>pool.ntp.org</code> by default, or a host name you enter. The server sees your phone's IP address, as with any NTP request, and the host name is resolved through your normal DNS resolver. The app does not send other data over the network.</p>
+<p>The app can query a time server using NTP (UDP port 123) to get a more accurate time to write to the watch. This is off by default and can be turned on in Settings. When on, the app contacts one server, <code>time.google.com</code> (Google Public NTP) by default, or a host name you enter. Up to version 40.11 the default was <code>pool.ntp.org</code>; a stored <code>pool.ntp.org</code> is now treated as the default and replaced by <code>time.google.com</code>. Google Public NTP is run by Google under its own privacy policy. The server sees your phone's IP address, as with any NTP request, and the host name is resolved through your normal DNS resolver. The app does not send other data over the network.</p>
 
 <h2>Data stored on your phone</h2>
 <ul>

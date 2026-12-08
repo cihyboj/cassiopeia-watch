@@ -55,6 +55,11 @@ class NtpTimeTest {
 
     @Test
     fun `normalizes ntp server`() {
+        assertEquals("time.google.com", NtpTimeSettings.DEFAULT_SERVER)
+        assertEquals(NtpTimeSettings.DEFAULT_SERVER, NtpTimeSettings.migrateStoredServer("pool.ntp.org"))
+        assertEquals(NtpTimeSettings.DEFAULT_SERVER, NtpTimeSettings.migrateStoredServer(" Pool.NTP.org "))
+        assertEquals("0.pl.pool.ntp.org", NtpTimeSettings.migrateStoredServer("0.pl.pool.ntp.org"))
+        assertEquals("ntp.example.org", NtpTimeSettings.migrateStoredServer("ntp.example.org"))
         assertEquals(NtpTimeSettings.DEFAULT_SERVER, NtpTimeSettings.normalizeServer(""))
         assertEquals(NtpTimeSettings.DEFAULT_SERVER, NtpTimeSettings.normalizeServer("   "))
         assertEquals("time.example.com", NtpTimeSettings.normalizeServer(" time.example.com "))
